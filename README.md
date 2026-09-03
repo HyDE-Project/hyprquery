@@ -24,7 +24,7 @@ A command-line utility for querying configuration values from Hyprland and hyprl
 
 ```bash
 # Clone the repository
-git clone https://github.com/username/hyprquery.git
+git clone https://github.com/HyDE-Project/hyprquery.git
 cd hyprquery
 
 # Create build directory

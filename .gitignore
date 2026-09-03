@@ -2,5 +2,9 @@ build/
 .vscode/
 .cache
 compile_commands.json
+result
+result-*
+.direnv
+bin/
 bin
 target/
