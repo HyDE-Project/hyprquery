@@ -24,7 +24,7 @@ A command-line utility for querying configuration values from Hyprland and hyprl
 
 ```bash
 # Clone the repository
-git clone https://github.com/username/hyprquery.git
+git clone https://github.com/HyDE-Project/hyprquery.git
 cd hyprquery
 
 # Create build directory
@@ -78,6 +78,16 @@ This will:
 3. Allow clangd to find all headers and provide proper code intelligence
 
 After running the script, restart your IDE or reload the clangd language server.
+
+### Nix
+
+```sh
+nix run github:ClementBobin/hyprquery -- --help   # run it
+nix build                                         # build into ./result
+nix develop                                       # dev shell (or `direnv allow`)
+```
+
+See [nix/README.md](nix/README.md).
 
 ### Distribution Packages
 
