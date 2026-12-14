@@ -79,6 +79,16 @@ This will:
 
 After running the script, restart your IDE or reload the clangd language server.
 
+### Nix
+
+```sh
+nix run github:ClementBobin/hyprquery -- --help   # run it
+nix build                                         # build into ./result
+nix develop                                       # dev shell (or `direnv allow`)
+```
+
+See [nix/README.md](nix/README.md).
+
 ### Distribution Packages
 
 Debian/Ubuntu:

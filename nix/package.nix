@@ -1,55 +1,23 @@
+{ self, lib, ... }:
+let
+  version = lib.fileContents ../VERSION;
+  build = pkgs: pkgs.callPackage ./_package.nix { inherit version; };
+in
 {
-  lib,
-  stdenv,
-  cmake,
-  pkg-config,
-  spdlog,
-  nlohmann_json,
-  cli11,
-  hyprlang,
-  libxkbcommon,
-  autoPatchelfHook,
-  version,
-  src,
-}:
-stdenv.mkDerivation {
-  pname = "hyprquery";
-  version = version;
+  perSystem =
+    { pkgs, self', ... }:
+    {
+      packages = {
+        hyprquery = build pkgs;
+        default = self'.packages.hyprquery;
+      };
+      checks.hyprquery = self'.packages.hyprquery;
+    };
 
-  inherit src;
-
-  nativeBuildInputs = [
-    cmake
-    pkg-config
-    autoPatchelfHook
-  ];
-
-  buildInputs = [
-    spdlog
-    nlohmann_json
-    cli11
-    hyprlang
-    libxkbcommon
-  ];
-
-#   prePatch = ''
-#     # Use the nix-optimized CMakeLists.txt
-#     cp nix/CMakeLists.txt CMakeLists.txt
-#   '';
-
-  cmakeFlags = [
-    "-DCMAKE_BUILD_TYPE=Release"
-    "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
-    "-DHYPRQUERY_DISTRO_BUILD=ON"
-    "-DUSE_SYSTEM_HYPRLANG=ON"
-  ];
-
-  meta = with lib; {
-    description = "A command-line utility for querying configuration values from Hyprland";
-    homepage = "https://github.com/HyDE-Project/hyprquery";
-    license = licenses.mit;
-    maintainers = [ "richen604" "ClementBobin" ];
-    platforms = platforms.linux;
-    mainProgram = "hyq";
+  # For consumers that want hyprquery built with their own nixpkgs.
+  # `hyq` is the name hydenix uses.
+  flake.overlays.default = final: _prev: rec {
+    hyprquery = build final;
+    hyq = hyprquery;
   };
 }

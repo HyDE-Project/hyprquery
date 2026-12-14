@@ -1,84 +1,24 @@
-# Nix Build Configuration
+# Nix
 
-This directory contains Nix-specific configuration files for building HyprQuery. The main flake is located in the project root.
+`flake.nix` only loads the inputs and imports every file in this directory as a
+flake-parts module (import-tree). Files starting with `_` are skipped.
 
-## Files
+| File           | Provides                                               |
+|----------------|--------------------------------------------------------|
+| `parts.nix`    | supported systems                                      |
+| `package.nix`  | `packages`, `checks`, `overlays.default`               |
+| `modules.nix`  | `programs.hyprquery.enable` for NixOS and Home Manager |
+| `devshell.nix` | `devShells.default`                                    |
+| `formatter.nix`| `nix fmt`                                              |
+| `_package.nix` | the derivation                                         |
+| `_shell.nix`   | `nix-shell nix/_shell.nix`, for use without flakes     |
 
-- `package.nix` - Package derivation for HyprQuery
-- `CMakeLists.txt` - Nix-optimized CMake configuration
-- `shell.nix` - Legacy nix-shell support (optional)
+## Inputs
 
-## Usage
+They are pinned by tack in `.tack/pins.toml`, so there is no `flake.lock`, and a
+flake depending on hyprquery cannot override them with `follows`. To build with
+your own nixpkgs, use `overlays.default`, which adds `hyprquery` and `hyq`.
 
-### Building the package
-```bash
-nix build .#hyprquery
-```
+## Tests
 
-### Installing as a package
-
-**Temporary installation (current shell only):**
-```bash
-nix shell .#hyprquery
-```
-
-**Permanent installation to user profile:**
-```bash
-nix profile install .#hyprquery
-```
-
-**Installing from GitHub:**
-```bash
-# Temporary
-nix shell github:HyDE-Project/hyprquery
-
-# Permanent
-nix profile install github:HyDE-Project/hyprquery
-```
-
-### Development shell
-```bash
-nix develop
-```
-
-### System-wide installation
-
-**NixOS configuration:**
-```nix
-# In your flake.nix inputs:
-inputs.hyprquery.url = "github:HyDE-Project/hyprquery";
-# In your system packages:
-environment.systemPackages = [
-  inputs.hyprquery.packages.${pkgs.system}.default
-];
-```
-
-**Home Manager:**
-```nix
-home.packages = [
-  inputs.hyprquery.packages.${pkgs.system}.default
-];
-```
-
-### Legacy nix-shell (if shell.nix exists)
-```bash
-nix-shell nix/shell.nix
-```
-
-## Features
-
-- Uses system dependencies via Nix packages
-- Includes development tools (clang-tools, gdb, valgrind)
-- Automatic build directory setup
-- Compile commands export for language servers
-- Clean separation from source code
-- Organized structure with dedicated nix directory
-
-## Structure
-
-The main `flake.nix` is in the project root and imports configuration from this directory:
-
-- Root `flake.nix` - Main flake definition with inputs/outputs
-- `nix/package.nix` - Package derivation
-- `nix/CMakeLists.txt` - Nix-specific build configuration
-- `nix/shell.nix` - Legacy compatibility 
+    nix build && ./test/run_tests.sh ./result/bin/hyq
